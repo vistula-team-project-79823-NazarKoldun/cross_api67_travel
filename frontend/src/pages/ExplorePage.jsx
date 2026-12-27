@@ -48,9 +48,9 @@ function Notice({ title, children }) {
 }
 
 const PARTNER_NOTICE = {
-  ok: ['Nothing here yet', 'The partner has not published any trips.'],
+  ok: ['Nothing here yet', 'The partner has not published anything.'],
   unavailable: ['Partner is temporarily unavailable', 'Our own trips keep working. Try again in a few minutes.'],
-  not_configured: ['Partner is not connected', 'Trips from the partner application will appear here.'],
+  not_configured: ['Partner is not connected', 'Items from the partner application will appear here.'],
 };
 
 export default function ExplorePage() {
@@ -89,7 +89,7 @@ export default function ExplorePage() {
 
       <main className="main-content">
         <div className="page-eyebrow">Explore</div>
-        <h1 className="page-title">Public trips</h1>
+        <h1 className="page-title">Trips and partner offers</h1>
 
         <Section title="Our trips" sub="Published by Travel Planner users, stored in our own database.">
           {localError ? (
@@ -106,7 +106,7 @@ export default function ExplorePage() {
         </Section>
 
         <Section
-          title="Partner trips"
+          title="Partner offers"
           sub={`Loaded live from ${partner ? partner.source : 'the partner'} through its REST API.`}
         >
           {!partner ? (

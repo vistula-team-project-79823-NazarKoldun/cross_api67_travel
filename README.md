@@ -8,10 +8,11 @@ The application also exchanges data with an independent partner application thro
 
 | | This application | Partner application |
 |---|---|---|
-| Student ID | 79823 | TODO |
-| Application | [travel-planner.nazarsupertest.win:8443](https://travel-planner.nazarsupertest.win:8443) | TODO |
-| Local + external data | [/explore](https://travel-planner.nazarsupertest.win:8443/explore) (no login needed) | TODO |
-| Repository | [cross_api67_travel](https://github.com/vistula-team-project-79823-NazarKoldun/cross_api67_travel) | TODO |
+| Name | Travel Planner | Groove Records |
+| Student ID | 79823 | 79792 |
+| Application | [travel-planner.nazarsupertest.win:8443](https://travel-planner.nazarsupertest.win:8443) | [groove-records-production.up.railway.app](https://groove-records-production.up.railway.app) |
+| Local + external data | [/explore](https://travel-planner.nazarsupertest.win:8443/explore) (no login needed) | [Main page](https://groove-records-production.up.railway.app) |
+| Repository | [cross_api67_travel](https://github.com/vistula-team-project-79823-NazarKoldun/cross_api67_travel) | [groove-records](https://github.com/79792/groove-records) |
 
 ---
 
@@ -27,18 +28,18 @@ flowchart LR
         back --> dbA[(PostgreSQL)]
     end
 
-    subgraph B["Partner application"]
-        backB[Partner backend] --> dbB[(Partner database)]
+    subgraph B["Groove Records (partner)"]
+        backB[Flask backend] --> dbB[(SQLite)]
     end
 
     user --> caddy
-    back -->|GET partner list endpoint| backB
+    back -->|GET /api/public/records| backB
     backB -->|GET /api/public/trips| caddy
 ```
 
 - The backends talk only through REST. Neither application can reach the other's database.
 - The browser never calls the partner directly: our backend does it and returns the result.
-- `/explore` shows two sections, **Our trips** (own database) and **Partner trips** (partner's API). Every card is labelled with its source.
+- `/explore` shows two sections, **Our trips** (own database) and **Partner offers** (partner's API). Every card is labelled with its source.
 - The sections load independently. If the partner is down, slow (over 5 seconds) or returns invalid data, its section shows a message and everything else keeps working.
 - Trips are private by default. Only trips marked **Public trip** by their owner are shared, without any user data.
 
@@ -94,22 +95,22 @@ curl https://travel-planner.nazarsupertest.win:8443/api/partner/trips
 
 ```json
 {
-  "source": "Partner",
+  "source": "Groove Records",
   "status": "ok",
   "items": [
     {
       "id": "1",
-      "name": "Weekend in Gdansk",
-      "description": null,
-      "image_url": null,
-      "url": "https://example.com/trips/1"
+      "name": "Kind of Blue",
+      "description": "Miles Davis. Modal jazz recorded in 1959. 139.00 PLN",
+      "image_url": "https://groove-records-production.up.railway.app/records/1/cover.svg",
+      "url": "https://groove-records-production.up.railway.app/#record-1"
     }
   ]
 }
 ```
 
 ```json
-{"source": "Partner", "status": "unavailable", "items": []}
+{"source": "Groove Records", "status": "unavailable", "items": []}
 ```
 
 ## Connecting the partner
@@ -117,8 +118,8 @@ curl https://travel-planner.nazarsupertest.win:8443/api/partner/trips
 Set these in `.env` and run `docker compose up -d`:
 
 ```env
-PARTNER_API_URL=https://partner.example.com/api/public/trips
-PARTNER_NAME=Partner name shown on the cards
+PARTNER_API_URL=https://groove-records-production.up.railway.app/api/public/records
+PARTNER_NAME=Groove Records
 ```
 
 For local development without a partner, use the built-in stub: set
