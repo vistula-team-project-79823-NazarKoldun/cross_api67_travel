@@ -18,6 +18,7 @@ class ProjectRepository:
         description: str | None,
         start_date: date | None,
         cover_url: str | None = None,
+        is_public: bool = False,
     ) -> TravelProject:
         project = TravelProject(
             user_id=user_id,
@@ -25,6 +26,7 @@ class ProjectRepository:
             description=description,
             start_date=start_date,
             cover_url=cover_url,
+            is_public=is_public,
         )
 
         session.add(project)
@@ -59,6 +61,14 @@ class ProjectRepository:
             select(TravelProject)
             .where(TravelProject.user_id == user_id)
             .options(selectinload(TravelProject.places))
+            .order_by(TravelProject.created_at.desc())
+        )
+        return list(result.scalars().all())
+
+    async def get_all_public(self, session: AsyncSession) -> list[TravelProject]:
+        result = await session.execute(
+            select(TravelProject)
+            .where(TravelProject.is_public.is_(True))
             .order_by(TravelProject.created_at.desc())
         )
         return list(result.scalars().all())

@@ -4,6 +4,7 @@ import LoginPage from './pages/LoginPage.jsx';
 import RegisterPage from './pages/RegisterPage.jsx';
 import ProjectsPage from './pages/ProjectsPage.jsx';
 import ProjectDetailPage from './pages/ProjectDetailPage.jsx';
+import ExplorePage from './pages/ExplorePage.jsx';
 
 export const AuthContext = createContext(null);
 export const ToastContext = createContext(null);
@@ -61,6 +62,7 @@ export default function App() {
             <Route path="/register" element={token ? <Navigate to="/" replace /> : <RegisterPage />} />
             <Route path="/" element={<PrivateRoute><ProjectsPage /></PrivateRoute>} />
             <Route path="/projects/:id" element={<PrivateRoute><ProjectDetailPage /></PrivateRoute>} />
+            <Route path="/explore" element={<ExplorePage />} />
             <Route path="*" element={<Navigate to="/" replace />} />
           </Routes>
         </BrowserRouter>

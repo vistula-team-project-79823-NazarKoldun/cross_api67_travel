@@ -4,7 +4,130 @@ Full-stack travel planning application built with **FastAPI**, **React**, **Post
 
 Users can create personal travel projects and organize places inside them. Each project is linked to a user, and places are connected to projects. Integrates OpenStreetMap API for location search.
 
-🔗 **Live Demo:** [https://travel-planner.nazarsupertest.win:8443](https://travel-planner.nazarsupertest.win:8443)
+The application also exchanges data with an independent partner application through REST APIs: it publishes its public trips and shows the partner's items next to its own.
+
+| | This application | Partner application |
+|---|---|---|
+| Student ID | 79823 | TODO |
+| Application | [travel-planner.nazarsupertest.win:8443](https://travel-planner.nazarsupertest.win:8443) | TODO |
+| Local + external data | [/explore](https://travel-planner.nazarsupertest.win:8443/explore) (no login needed) | TODO |
+| Repository | [cross_api67_travel](https://github.com/vistula-team-project-79823-NazarKoldun/cross_api67_travel) | TODO |
+
+---
+
+# Cross-Application Integration
+
+```mermaid
+flowchart LR
+    user([Browser])
+
+    subgraph A["Travel Planner (this application)"]
+        caddy[Caddy, HTTPS] --> front[React + nginx]
+        front -->|/api| back[FastAPI backend]
+        back --> dbA[(PostgreSQL)]
+    end
+
+    subgraph B["Partner application"]
+        backB[Partner backend] --> dbB[(Partner database)]
+    end
+
+    user --> caddy
+    back -->|GET partner list endpoint| backB
+    backB -->|GET /api/public/trips| caddy
+```
+
+- The backends talk only through REST. Neither application can reach the other's database.
+- The browser never calls the partner directly: our backend does it and returns the result.
+- `/explore` shows two sections, **Our trips** (own database) and **Partner trips** (partner's API). Every card is labelled with its source.
+- The sections load independently. If the partner is down, slow (over 5 seconds) or returns invalid data, its section shows a message and everything else keeps working.
+- Trips are private by default. Only trips marked **Public trip** by their owner are shared, without any user data.
+
+## API contract
+
+Both applications return a JSON array of objects in this format:
+
+| Field | Type | Required | Description |
+|---|---|---|---|
+| `id` | string or number | yes | Identifier in the source application |
+| `name` | string | yes | Title |
+| `description` | string or null | no | Short text |
+| `image_url` | string or null | no | `http(s)` link to an image |
+| `url` | string or null | no | `http(s)` link to the item in the source application |
+
+Extra fields are ignored.
+
+### `GET /api/public/trips`
+
+Public trips from our own database. This is the endpoint the partner calls. No authentication.
+
+```bash
+curl https://travel-planner.nazarsupertest.win:8443/api/public/trips
+```
+
+```json
+[
+  {
+    "id": "15c6d84d-4721-4ce2-8de3-9839e69920dc",
+    "name": "Summer in Japan",
+    "description": "Two weeks in Tokyo and Kyoto",
+    "image_url": null,
+    "url": "https://travel-planner.nazarsupertest.win:8443/explore#15c6d84d-4721-4ce2-8de3-9839e69920dc"
+  }
+]
+```
+
+### `GET /api/public/trips/{id}`
+
+One public trip in the same format. Private and missing trips both return `404`:
+
+```json
+{"detail": "Trip 15c6d84d-4721-4ce2-8de3-9839e69920dc not found"}
+```
+
+### `GET /api/partner/trips`
+
+The partner's items, requested from the partner's API by our backend. Always returns `200`; `status` is `ok`, `unavailable` or `not_configured`.
+
+```bash
+curl https://travel-planner.nazarsupertest.win:8443/api/partner/trips
+```
+
+```json
+{
+  "source": "Partner",
+  "status": "ok",
+  "items": [
+    {
+      "id": "1",
+      "name": "Weekend in Gdansk",
+      "description": null,
+      "image_url": null,
+      "url": "https://example.com/trips/1"
+    }
+  ]
+}
+```
+
+```json
+{"source": "Partner", "status": "unavailable", "items": []}
+```
+
+## Connecting the partner
+
+Set these in `.env` and run `docker compose up -d`:
+
+```env
+PARTNER_API_URL=https://partner.example.com/api/public/trips
+PARTNER_NAME=Partner name shown on the cards
+```
+
+For local development without a partner, use the built-in stub: set
+`PARTNER_API_URL=http://partner-stub:9000/api/public/trips` and run
+`docker compose --profile stub up --build -d`.
+
+## Screenshots
+
+TODO: add screenshots of `/explore` with local and partner data.
 
 ---
 
@@ -89,6 +212,8 @@ Travel_Planner_Vistula/
 ├── deploy/
 │   ├── deploy.sh          # first deploy
 │   └── update.sh          # DB backup + pull + rebuild + restart
+├── dev/
+│   └── partner_stub.py    # fake partner API for local development
 ├── backups/               # database dumps (not in git)
 ├── docker-compose.yml
 └── .env                   # environment variables (not in git)
@@ -126,6 +251,10 @@ HTTPS_PORT=8443
 TLS_MODE=internal
 DOMAIN=
 CF_API_TOKEN=
+
+# Partner application (empty = not connected)
+PARTNER_API_URL=
+PARTNER_NAME=Partner
 ```
 
 ## Run Project
@@ -202,7 +331,7 @@ and kept in the `caddy_data` volume.
 ## First deploy
 
 ```bash
-git clone git@github-travel:noahcaxe/Travel_Planner_Vistula.git ~/travel
+git clone https://github.com/vistula-team-project-79823-NazarKoldun/cross_api67_travel.git ~/travel
 cd ~/travel
 ./deploy/deploy.sh   # asks for the domain and the API token
 ```
@@ -257,6 +386,36 @@ service in `docker-compose.yml`, then:
 
 # Main Endpoints
 
+On the deployed site all paths start with `/api`, for example `/api/projects`.
+Projects and places need an `Authorization: Bearer <access_token>` header.
+The public endpoints are described in
+[Cross-Application Integration](#cross-application-integration).
+
+Example: create a trip.
+
+```bash
+curl -X POST https://travel-planner.nazarsupertest.win:8443/api/projects \
+  -H "Authorization: Bearer <access_token>" \
+  -H "Content-Type: application/json" \
+  -d '{"name": "Summer in Japan", "is_public": true}'
+```
+
+```json
+{
+  "id": "15c6d84d-4721-4ce2-8de3-9839e69920dc",
+  "user_id": "0b0e5a52-6c0f-4c4e-9d0b-0f3f5f0a7c11",
+  "name": "Summer in Japan",
+  "description": null,
+  "start_date": null,
+  "is_completed": false,
+  "is_public": true,
+  "cover_url": null,
+  "created_at": "2026-12-27T12:00:00Z",
+  "updated_at": "2026-12-27T12:00:00Z",
+  "places": []
+}
+```
+
 ## Authentication
 
 | Method | Endpoint |
@@ -290,7 +449,7 @@ service in `docker-compose.yml`, then:
 # Notes
 
 - Maximum 10 places per project
-- Users can access only their own projects
+- Users can manage only their own projects; public trips are readable by everyone
 - Logs are stored in `logs/`
 - Database dumps are stored in `backups/`
 - All database schema changes should go through Alembic migrations

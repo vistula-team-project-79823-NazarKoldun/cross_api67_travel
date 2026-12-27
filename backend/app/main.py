@@ -4,6 +4,7 @@ from app.core.middleware.error_handler import error_handler
 from app.router.auth import router as auth_router
 from app.router.projects import router as projects_router
 from app.router.places import router as places_router
+from app.router.exchange import router as exchange_router
 from app.core.config.logging_config import setup_logging
 from app.core.container import lifespan
 setup_logging()
@@ -21,6 +22,7 @@ app.add_middleware(
 app.include_router(auth_router)
 app.include_router(projects_router)
 app.include_router(places_router)
+app.include_router(exchange_router)
 
 
 

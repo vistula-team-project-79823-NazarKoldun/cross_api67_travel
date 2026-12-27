@@ -11,6 +11,7 @@ class TravelProjectCreate(BaseModel):
     description: str | None = None
     start_date: date | None = None
     cover_url: str | None = None
+    is_public: bool = False
 
 
 class TravelProjectUpdate(BaseModel):
@@ -18,6 +19,7 @@ class TravelProjectUpdate(BaseModel):
     description: str | None = None
     start_date: date | None = None
     is_completed: bool | None = None
+    is_public: bool | None = None
     cover_url: str | None = None
 
 
@@ -29,6 +31,7 @@ class TravelProjectResponse(BaseModel):
     description: str | None = None
     start_date: date | None = None
     is_completed: bool
+    is_public: bool
     cover_url: str | None = None
 
     created_at: datetime

@@ -13,6 +13,8 @@ services:
         condition: service_healthy
     env_file:
       - .env
+    environment:
+      SITE_URL: https://${DOMAIN:-localhost}:${HTTPS_PORT:-8443}
     volumes:
       - ./logs:/backend/logs
       - ./backend/migrations:/backend/migrations
@@ -57,6 +59,15 @@ services:
       - caddy_config:/config
     depends_on:
       - frontend
+
+  # Fake partner API for local development: docker compose --profile stub up -d
+  partner-stub:
+    image: python:3.12-alpine
+    container_name: travel_partner_stub
+    profiles: ["stub"]
+    command: ["python", "-u", "/partner_stub.py"]
+    volumes:
+      - ./dev/partner_stub.py:/partner_stub.py:ro
 
 volumes:
   pgdata:

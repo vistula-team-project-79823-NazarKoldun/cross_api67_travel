@@ -91,6 +91,9 @@ export default function LoginPage({ onSwitch }) {
           <div className="auth-switch">
             Don't have an account? <button onClick={goRegister}>Create one</button>
           </div>
+          <div className="auth-switch" style={{ marginTop: 12 }}>
+            <button onClick={() => (window.location.href = '/explore')}>Explore public trips</button>
+          </div>
         </div>
       </div>
     </div>

@@ -20,6 +20,11 @@ class Settings(BaseSettings):
     ACCESS_TOKEN_EXPIRE_MINUTES: int 
     REFRESH_TOKEN_EXPIRE_DAYS: int
 
+    # Integration with the partner application
+    PARTNER_API_URL: str = ""  # full address of the partner's list endpoint
+    PARTNER_NAME: str = "Partner"
+    SITE_URL: str = ""  # public address of this site, used in links we give out
+
 
     class Config:
         env_file = ".env"

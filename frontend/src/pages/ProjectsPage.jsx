@@ -14,6 +14,7 @@ function ProjectModal({ project, onClose, onSaved }) {
     description: project?.description || '',
     cover_url: project?.cover_url || '',
     start_date: project?.start_date || '',
+    is_public: project?.is_public || false,
   });
   const [loading, setLoading] = useState(false);
   const [preview, setPreview] = useState(project?.cover_url || '');
@@ -36,6 +37,7 @@ function ProjectModal({ project, onClose, onSaved }) {
         description: form.description || null,
         cover_url: form.cover_url || null,
         start_date: form.start_date || null,
+        is_public: form.is_public,
       };
       if (isEdit) {
         await updateProject(project.id, payload);
@@ -107,6 +109,18 @@ function ProjectModal({ project, onClose, onSaved }) {
               </div>
             )}
 
+            <label className="check-field">
+              <input
+                type="checkbox"
+                checked={form.is_public}
+                onChange={(e) => setForm((f) => ({ ...f, is_public: e.target.checked }))}
+              />
+              <span>
+                Public trip
+                <small>Name, description and cover are visible to everyone and shared with the partner app.</small>
+              </span>
+            </label>
+
             <div className="modal-actions">
               <button type="button" className="btn btn-secondary" onClick={onClose}>Cancel</button>
               <button type="submit" className="btn btn-primary" style={{ width: 'auto' }} disabled={loading}>
@@ -176,6 +190,7 @@ export default function ProjectsPage() {
       <header className="topbar">
         <div className="topbar-logo"><IconCompass width={18} height={18} /> Travel Planner</div>
         <div className="topbar-actions">
+          <button className="btn btn-ghost btn-sm" onClick={() => navigate('/explore')}>Explore</button>
           <button className="btn btn-ghost btn-sm" onClick={handleLogout}>
             <IconLogout width={15} height={15} /> <span className="btn-label">Sign out</span>
           </button>
@@ -255,6 +270,7 @@ export default function ProjectsPage() {
                           <span className="ticket-meta-item"><IconCalendar /> {formatDate(p.start_date)}</span>
                         )}
                       </div>
+                      {p.is_public && <span className="badge badge-teal ticket-public">Public</span>}
                       {count > 0 && (
                         <div className="ticket-progress" title={`${visited} of ${count} places visited`}>
                           <span style={{ width: `${(visited / count) * 100}%` }} />

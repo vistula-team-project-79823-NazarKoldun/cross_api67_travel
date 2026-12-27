@@ -21,3 +21,8 @@ HTTPS_PORT=8443
 TLS_MODE=internal
 DOMAIN=
 CF_API_TOKEN=
+
+# Partner application: full address of its list endpoint (empty = not connected).
+# Local stub: http://partner-stub:9000/api/public/trips
+PARTNER_API_URL=
+PARTNER_NAME=Partner

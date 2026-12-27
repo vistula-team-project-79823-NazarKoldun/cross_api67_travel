@@ -128,6 +128,17 @@ export async function deletePlace(projectId, placeId) {
 }
 
 
+// No login needed for these two.
+export async function getPublicTrips() {
+  return handle(await fetch(`${BASE}/public/trips`));
+}
+
+// Our backend calls the partner's API; the browser never does it directly.
+export async function getPartnerTrips() {
+  return handle(await fetch(`${BASE}/partner/trips`));
+}
+
+
 export async function searchPlaces(query) {
   const res = await fetch(
     `https://nominatim.openstreetmap.org/search?q=${encodeURIComponent(query)}&format=json&limit=6&addressdetails=1`,

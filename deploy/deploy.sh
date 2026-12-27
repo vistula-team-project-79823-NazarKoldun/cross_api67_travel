@@ -94,6 +94,10 @@ HTTPS_PORT=${HTTPS_PORT:-8443}
 
 # HTTPS: Let's Encrypt certificate through the Cloudflare DNS challenge
 TLS_MODE=letsencrypt
+
+# Partner application: full address of its list endpoint (empty = not connected)
+PARTNER_API_URL=${PARTNER_API_URL:-}
+PARTNER_NAME=${PARTNER_NAME:-Partner}
 EOF
   umask 022
   echo "==> Generated .env with a random DB password and JWT secret"

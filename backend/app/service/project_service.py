@@ -27,7 +27,22 @@ class ProjectService:
             description=data.description,
             start_date=data.start_date,
             cover_url=data.cover_url,
+            is_public=data.is_public,
         )
+
+    @with_session_readonly
+    async def list_public(self, session: AsyncSession) -> list[TravelProject]:
+        return await self._project_repo.get_all_public(session)
+
+    @with_session_readonly
+    async def get_public(self, session: AsyncSession, project_id: uuid.UUID) -> TravelProject:
+        project = await self._project_repo.get_by_id(session, project_id)
+
+        # A private trip looks the same as a missing one.
+        if not project or not project.is_public:
+            raise ValueError(f"Trip {project_id} not found")
+
+        return project
 
     @with_session_readonly
     async def get_by_id(
@@ -81,6 +96,9 @@ class ProjectService:
 
         if data.is_completed is not None:
             project.is_completed = data.is_completed
+
+        if data.is_public is not None:
+            project.is_public = data.is_public
 
         if data.cover_url is not None:
             project.cover_url = data.cover_url
